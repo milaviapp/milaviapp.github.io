@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Milavi</title>
+<meta name="description" content="Milavi: evcil dostlarının bakımını, aşılarını ve sağlık kayıtlarını tek yerde tut.">
+<link rel="icon" href="/icon.png">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+  <img class="logo" src="/icon.png" alt="Milavi">
+  <h1>Milavi</h1>
+  <p id="tagline">Evcil dostlarının bakımını, aşılarını, ilaçlarını ve sağlık kayıtlarını tek yerde tut. Günlük rutinleri hatırlatır, kayıp ilanı ve QR künye hazırlar.</p>
+  <div class="card">
+    <p id="soon" class="muted">Yakında App Store ve Google Play'de.</p>
+  </div>
+  <footer>
+    <a href="/privacy/" id="privacy">Gizlilik politikası</a> · <a href="/privacy/#privacy-policy">Privacy policy</a>
+  </footer>
+</main>
+<script>
+  if (!navigator.language.toLowerCase().startsWith('tr')) {
+    document.documentElement.lang = 'en';
+    document.getElementById('tagline').textContent = 'Keep your pets’ care, vaccines, medicines and health records in one place. Milavi reminds you of daily routines and prepares lost-pet posters and QR tags.';
+    document.getElementById('soon').textContent = 'Coming soon to the App Store and Google Play.';
+  }
+</script>
+</body>
+</html>

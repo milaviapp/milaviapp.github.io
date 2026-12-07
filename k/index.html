@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Milavi</title>
+<link rel="icon" href="/icon.png">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+  <img class="logo" src="/icon.png" alt="Milavi">
+  <div id="app"><p class="muted" id="loading"></p></div>
+  <footer><a href="/">Milavi</a> · <a href="/privacy/" id="privacy"></a></footer>
+</main>
+<script>
+// Künye profili: adres https://milaviapp.com/k/#<kimlik>. Yalnızca o kimliğin profili okunur.
+const SUPABASE_URL = 'https://khhixzpisoahmzuotkzw.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_4YRkcC_Ahz_zTBBGj6efLg_JEBFoDQr';
+const EMOJI = { cat: '🐱', dog: '🐶', bird: '🐦', fish: '🐟', rabbit: '🐰', guineaPig: '🐹', hamster: '🐹', chinchilla: '🐭', ferret: '🦦', turtle: '🐢', reptile: '🦎', other: '🐾' };
+const TR = navigator.language.toLowerCase().startsWith('tr');
+const S = TR ? {
+  loading: 'Yükleniyor…', privacy: 'Gizlilik', found: 'BENİ BULDUYSAN', lost: 'KAYBOLDUM! Lütfen sahibime haber ver.',
+  call: 'Ara', whatsapp: 'WhatsApp’tan yaz', owner: 'Sahibi', chip: 'Çip', place: 'Son görüldüğü yer', date: 'Tarih', reward: 'Ödül',
+  thanks: 'Yardımın için teşekkürler!', missing: 'Bu künye bulunamadı ya da kaldırılmış.', error: 'Bağlantı kurulamadı. Lütfen tekrar dene.',
+  hello: (n) => `Merhaba, ${n} adlı dostunuzu buldum.`,
+} : {
+  loading: 'Loading…', privacy: 'Privacy', found: 'IF YOU FOUND ME', lost: 'I’M LOST! Please contact my owner.',
+  call: 'Call', whatsapp: 'Message on WhatsApp', owner: 'Owner', chip: 'Microchip', place: 'Last seen', date: 'Date', reward: 'Reward',
+  thanks: 'Thank you for helping!', missing: 'This tag was not found or has been removed.', error: 'Couldn’t connect. Please try again.',
+  hello: (n) => `Hi, I found your pet ${n}.`,
+};
+if (!TR) document.documentElement.lang = 'en';
+document.getElementById('loading').textContent = S.loading;
+document.getElementById('privacy').textContent = S.privacy;
+const app = document.getElementById('app');
+
+function el(tag, attrs = {}, text) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+function row(label, value) {
+  const r = el('div', { class: 'row' });
+  r.append(el('span', {}, label), el('strong', {}, value));
+  return r;
+}
+function message(text) {
+  app.replaceChildren(el('p', { class: 'muted' }, text));
+}
+
+async function load() {
+  const id = decodeURIComponent(location.hash.slice(1)).trim();
+  if (!/^[a-z0-9]{10,40}$/.test(id)) return message(S.missing);
+  let tag;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_tag`, {
+      method: 'POST',
+      headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tag_id: id }),
+    });
+    if (!res.ok) throw new Error(res.status);
+    tag = await res.json();
+  } catch {
+    return message(S.error);
+  }
+  if (!tag) return message(S.missing);
+
+  document.title = `${tag.pet_name} · Milavi`;
+  const card = el('div', { class: 'card' });
+  if (tag.lost) card.append(el('div', { class: 'banner' }, `🚨 ${S.lost}`));
+  card.append(el('p', { class: 'muted', style: 'margin:16px 0 0;font-weight:700;letter-spacing:1px' }, S.found));
+  card.append(el('h1', {}, `${EMOJI[tag.species] ?? '🐾'} ${tag.pet_name}`));
+  if (tag.species_label) card.append(el('p', { class: 'muted', style: 'margin-top:0' }, tag.species_label));
+
+  if (tag.lost) {
+    if (tag.lost_place) card.append(row(S.place, tag.lost_place));
+    if (tag.lost_date) card.append(row(S.date, new Date(tag.lost_date).toLocaleDateString(TR ? 'tr-TR' : undefined)));
+    if (tag.reward) card.append(row(S.reward, tag.reward));
+    if (tag.note) card.append(el('p', {}, tag.note));
+  }
+  if (tag.owner_name) card.append(row(S.owner, tag.owner_name));
+  if (tag.chip) card.append(row(S.chip, tag.chip));
+
+  const phone = String(tag.phone).replace(/[^\d+]/g, '');
+  card.append(el('a', { class: 'btn', href: `tel:${phone}` }, `📞 ${S.call} · ${tag.phone}`));
+  const wa = phone.replace(/^\+/, '').replace(/^0/, '90');
+  card.append(el('a', { class: 'btn secondary', href: `https://wa.me/${wa}?text=${encodeURIComponent(S.hello(tag.pet_name))}` }, `💬 ${S.whatsapp}`));
+  card.append(el('p', { class: 'muted', style: 'text-align:center;margin-bottom:0' }, S.thanks));
+  app.replaceChildren(card);
+}
+load();
+window.addEventListener('hashchange', load);
+</script>
+</body>
+</html>
