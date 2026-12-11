@@ -3,29 +3,873 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Milavi</title>
-<meta name="description" content="Milavi: evcil dostlarının bakımını, aşılarını ve sağlık kayıtlarını tek yerde tut.">
+<title>Milavi – Evcil dostlarının bakımı tek yerde</title>
+<meta name="description" content="Aşı, ilaç, kilo ve günlük bakım takibi; aile ile paylaşım, QR künye, kayıp ilanı ve evcil dost topluluğu. Reklam yok, takip yok.">
+<meta property="og:title" content="Milavi – Evcil dostlarının bakımı tek yerde">
+<meta property="og:description" content="Aşı, ilaç, kilo ve günlük bakım takibi; aile ile paylaşım, QR künye, kayıp ilanı ve evcil dost topluluğu.">
+<meta property="og:image" content="https://milaviapp.com/icon.png">
+<meta property="og:url" content="https://milaviapp.com/">
+<meta name="theme-color" content="#FFF8F5">
 <link rel="icon" href="/icon.png">
-<link rel="stylesheet" href="/style.css">
+<link rel="apple-touch-icon" href="/icon.png">
+<style>
+:root {
+  --bg: #FFF8F5; --card: #FFFFFF; --text: #3B2F33; --muted: #7E6F73;
+  --primary: #FFB6B9; --on-primary: #4A2C31; --primary-dark: #9A4D6A; --primary-soft: #FFE3E4;
+  --accent: #8AC6D1; --accent-soft: #DDF0F3; --border: #FAE3D9; --warn: #FAE3D9;
+  --success: #357A70; --danger: #C73E3E; --danger-soft: #FFEFEE;
+  --font: ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 var(--font); -webkit-font-smoothing: antialiased; }
+a { color: var(--primary-dark); }
+img { max-width: 100%; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 22px; }
+
+/* Üst çubuk */
+.top { position: sticky; top: 0; z-index: 10; background: rgba(255, 248, 245, .86); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid transparent; }
+.top.scrolled { border-bottom-color: var(--border); }
+.top .wrap { display: flex; align-items: center; gap: 12px; height: 64px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 21px; color: var(--text); text-decoration: none; }
+.brand img { width: 36px; height: 36px; border-radius: 10px; }
+.top nav { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.top nav a.link { color: var(--muted); text-decoration: none; font-weight: 600; font-size: 15px; padding: 8px 10px; border-radius: 10px; }
+.top nav a.link:hover { color: var(--text); background: var(--primary-soft); }
+.lang { border: 1px solid var(--border); background: var(--card); color: var(--text); font: 700 14px var(--font); border-radius: 999px; padding: 7px 12px; cursor: pointer; }
+@media (max-width: 720px) { .top nav a.link { display: none; } }
+
+/* Giriş */
+.hero { padding: 56px 0 40px; }
+.hero .wrap { display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; }
+.pill { display: inline-flex; align-items: center; gap: 8px; background: var(--primary-soft); color: var(--primary-dark); font-weight: 700; font-size: 14px; border-radius: 999px; padding: 6px 14px; }
+h1 { font-size: clamp(36px, 5.4vw, 58px); line-height: 1.08; margin: 18px 0 16px; letter-spacing: -.02em; }
+h1 em { font-style: normal; color: var(--primary-dark); }
+.lead { font-size: 19px; color: var(--muted); max-width: 34em; margin: 0 0 26px; }
+.stores { display: flex; flex-wrap: wrap; gap: 12px; }
+.store { display: inline-flex; align-items: center; gap: 12px; min-width: 190px; background: var(--text); color: #fff; text-decoration: none; border-radius: 16px; padding: 10px 18px 10px 14px; line-height: 1.2; transition: transform .15s; }
+.store:hover { transform: translateY(-2px); }
+.store svg { width: 28px; height: 28px; flex: none; }
+.store small { display: block; font-size: 12px; opacity: .8; }
+.store b { font-size: 18px; }
+.store.soon { background: var(--card); color: var(--text); border: 1.5px dashed var(--primary); cursor: default; }
+.store.soon:hover { transform: none; }
+.note { color: var(--muted); font-size: 14px; margin-top: 14px; }
+.copy .note { margin: 12px 0 0; }
+.hero-art { position: relative; display: flex; justify-content: center; }
+.blob { position: absolute; inset: 6% 2% 4%; background: radial-gradient(circle at 30% 30%, var(--primary-soft), transparent 60%), radial-gradient(circle at 70% 70%, var(--accent-soft), transparent 60%); border-radius: 50%; filter: blur(8px); }
+.float { position: absolute; z-index: 2; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 10px 14px; font-weight: 700; font-size: 14px; box-shadow: 0 10px 30px rgba(154, 77, 106, .14); display: flex; align-items: center; gap: 8px; }
+.float.a { left: -4%; top: 18%; }
+.float.b { right: -2%; bottom: 20%; }
+@media (max-width: 860px) {
+  .hero .wrap { grid-template-columns: 1fr; text-align: center; }
+  .lead { margin-left: auto; margin-right: auto; }
+  .stores { justify-content: center; }
+  .float.a { left: 0; } .float.b { right: 0; }
+}
+
+/* Telefon */
+.phone { position: relative; width: 290px; aspect-ratio: 9 / 19.2; background: #1d1a1b; border-radius: 46px; padding: 11px; box-shadow: 0 30px 60px rgba(59, 47, 51, .22), inset 0 0 0 2px #3a3436; flex: none; text-align: left; }
+.screen { width: 100%; height: 100%; background: var(--bg); border-radius: 36px; overflow: hidden; position: relative; font-size: 12.5px; line-height: 1.35; display: flex; flex-direction: column; }
+.island { position: absolute; top: 9px; left: 50%; transform: translateX(-50%); width: 84px; height: 24px; background: #1d1a1b; border-radius: 20px; z-index: 2; }
+.status { display: flex; justify-content: space-between; padding: 12px 22px 0; font-weight: 700; font-size: 12px; height: 34px; }
+.status i { font-style: normal; letter-spacing: 1px; }
+.app-head { display: flex; align-items: center; gap: 10px; padding: 8px 16px 10px; }
+.app-head .ic { width: 34px; height: 34px; border-radius: 12px; background: var(--primary); display: grid; place-items: center; font-size: 17px; }
+.app-head b { display: block; font-size: 19px; line-height: 1.1; }
+.app-head span { color: var(--muted); font-size: 11px; }
+.body { padding: 0 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; overflow: hidden; }
+.chips { display: flex; gap: 6px; }
+.chip { display: flex; align-items: center; gap: 6px; background: var(--card); border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px 4px 4px; font-weight: 700; font-size: 12px; }
+.chip.on { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.av { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; background: var(--warn); flex: none; }
+.av.lg { width: 44px; height: 44px; font-size: 26px; }
+.c { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 10px 12px; }
+.c.hl { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.kicker { font-size: 10px; font-weight: 800; letter-spacing: .08em; opacity: .75; }
+.big { font-size: 17px; font-weight: 800; }
+.bar { height: 7px; border-radius: 9px; background: rgba(255, 255, 255, .55); margin-top: 7px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 60%; background: var(--on-primary); border-radius: 9px; }
+.r { display: flex; align-items: center; gap: 9px; }
+.r + .r { margin-top: 8px; }
+.r .t { flex: 1; min-width: 0; }
+.r .t b { display: block; font-size: 12.5px; }
+.r .t span { color: var(--muted); font-size: 11px; }
+.ri { width: 32px; height: 32px; border-radius: 11px; display: grid; place-items: center; font-size: 16px; flex: none; background: var(--accent-soft); }
+.ri.p { background: var(--primary-soft); } .ri.w { background: var(--warn); }
+.ok { width: 22px; height: 22px; border-radius: 50%; background: var(--success); color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 800; flex: none; }
+.todo { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--primary); flex: none; }
+.late { background: var(--danger-soft); border-color: #F5C2BF; }
+.late .tag { background: var(--danger); color: #fff; font-size: 10px; font-weight: 800; border-radius: 6px; padding: 2px 6px; }
+.tabbar { margin: 8px 10px 12px; background: var(--card); border: 1px solid var(--border); border-radius: 22px; display: flex; justify-content: space-around; padding: 7px 4px; box-shadow: 0 6px 18px rgba(154, 77, 106, .1); }
+.tabbar span { display: grid; justify-items: center; font-size: 9px; color: var(--muted); font-weight: 700; gap: 1px; }
+.tabbar span em { font-style: normal; font-size: 16px; filter: grayscale(.4); opacity: .75; }
+.tabbar span.on { color: var(--primary-dark); }
+.tabbar span.on em { filter: none; opacity: 1; }
+.chart { width: 100%; height: 70px; display: block; }
+.mini { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mini .c b { font-size: 16px; display: block; }
+.mini .c span { color: var(--muted); font-size: 10.5px; }
+.badge-s { font-size: 10px; font-weight: 800; border-radius: 6px; padding: 2px 6px; background: var(--accent-soft); color: #2f6b75; }
+.badge-s.p { background: var(--primary-soft); color: var(--primary-dark); }
+.faces { display: flex; }
+.faces .av { border: 2px solid var(--card); margin-left: -8px; width: 30px; height: 30px; font-size: 16px; }
+.faces .av:first-child { margin-left: 0; }
+.tagcard { background: linear-gradient(160deg, var(--primary), #ffd1c7); border-radius: 22px; padding: 14px; color: var(--on-primary); text-align: center; }
+.tagcard .kicker { opacity: .9; }
+.qr { width: 118px; height: 118px; margin: 8px auto; background: #fff; border-radius: 14px; padding: 8px; }
+.qr svg { width: 100%; height: 100%; display: block; }
+.poster { border: 2px solid var(--danger); border-radius: 18px; overflow: hidden; background: var(--card); }
+.poster .h { background: var(--danger); color: #fff; text-align: center; font-weight: 900; letter-spacing: .12em; font-size: 20px; padding: 4px; }
+.post-img { height: 170px; border-radius: 16px; display: grid; place-items: center; font-size: 84px; background: linear-gradient(135deg, #ffe3e4, #ddf0f3); }
+.post-img.b { height: 110px; font-size: 56px; background: linear-gradient(135deg, #fae3d9, #ffe3e4); }
+.acts { display: flex; gap: 14px; font-weight: 700; font-size: 12px; color: var(--muted); }
+.acts .on { color: var(--danger); }
+.ava-pair { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; }
+.ph { aspect-ratio: 1; border-radius: 18px; display: grid; place-items: center; font-size: 60px; background: linear-gradient(135deg, #e8ddd6, #f6efe9); }
+.ph.art { background: radial-gradient(circle at 50% 45%, #fff 0 34%, transparent 35%), linear-gradient(135deg, #ffb6b9, #8ac6d1); position: relative; }
+.ph.art::after { content: "✨"; position: absolute; top: 6px; right: 8px; font-size: 18px; }
+.btn-s { background: var(--primary); color: var(--on-primary); font-weight: 800; text-align: center; border-radius: 14px; padding: 9px; font-size: 13px; }
+
+/* Kilit ekranı */
+.lock { background: linear-gradient(170deg, #9A4D6A 0%, #c9787f 45%, #8AC6D1 100%); color: #fff; }
+.lock .status { color: #fff; }
+.lock-time { text-align: center; margin: 6px 0 10px; }
+.lock-time small { display: block; font-size: 12px; font-weight: 700; opacity: .9; }
+.lock-time b { font-size: 54px; line-height: 1; font-weight: 800; letter-spacing: -.02em; }
+.ntf { background: rgba(255, 255, 255, .88); color: var(--text); border-radius: 18px; padding: 9px 11px; backdrop-filter: blur(10px); }
+.ntf .hd { display: flex; align-items: center; gap: 6px; font-size: 10px; color: var(--muted); font-weight: 700; }
+.ntf .hd img { width: 15px; height: 15px; border-radius: 4px; }
+.ntf .hd span { margin-left: auto; font-weight: 600; }
+.ntf b { display: block; font-size: 12.5px; margin-top: 3px; }
+.ntf p { margin: 1px 0 0; font-size: 11.5px; color: var(--muted); }
+.ntf .act { display: inline-block; margin-top: 6px; background: var(--success); color: #fff; font-size: 11px; font-weight: 800; border-radius: 9px; padding: 4px 10px; }
+.cal { display: grid; grid-template-columns: 40px 1fr; gap: 8px; align-items: center; }
+.cal .d { background: #fff; color: var(--danger); border-radius: 10px; text-align: center; font-weight: 800; font-size: 9px; line-height: 1.1; padding: 4px 0; }
+.cal .d b { display: block; color: var(--text); font-size: 17px; }
+
+/* Temalar */
+.themes { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 4px; }
+.th { display: flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--border); border-radius: 999px; padding: 5px 12px 5px 5px; font-weight: 700; font-size: 14px; }
+.th i { width: 26px; height: 26px; border-radius: 50%; display: block; border: 3px solid var(--bg-c, #fff); box-shadow: 0 0 0 1px rgba(0,0,0,.08); }
+@media (max-width: 860px) { .themes { justify-content: center; } }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--primary-soft); border-radius: 12px; padding: 3px; gap: 3px; margin-top: 6px; }
+.seg span { text-align: center; font-weight: 700; font-size: 11px; padding: 5px 0; border-radius: 9px; color: var(--primary-dark); }
+.seg span.on { background: var(--card); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+.sw { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-top: 7px; }
+.sw div { aspect-ratio: 1; border-radius: 14px; position: relative; overflow: hidden; border: 2px solid transparent; }
+.sw div::after { content: ""; position: absolute; left: 22%; right: 22%; bottom: 18%; height: 22%; border-radius: 6px; background: var(--p); }
+.sw div.on { border-color: var(--primary-dark); }
+.fonts { display: grid; gap: 5px; margin-top: 7px; }
+.fonts span { display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--border); border-radius: 11px; padding: 6px 10px; font-size: 12.5px; }
+.fonts span.on { border-color: var(--primary); background: var(--primary-soft); font-weight: 800; }
+
+/* Bölümler */
+section { padding: 70px 0; }
+.sec-head { text-align: center; max-width: 640px; margin: 0 auto 46px; }
+.sec-head h2 { font-size: clamp(28px, 3.6vw, 40px); line-height: 1.15; margin: 10px 0 12px; letter-spacing: -.01em; }
+.sec-head p { color: var(--muted); margin: 0; font-size: 18px; }
+.feature { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; padding: 34px 0; }
+.feature.rev .copy { order: 2; }
+.feature .art { display: flex; justify-content: center; position: relative; }
+.feature .art::before { content: ""; position: absolute; width: 340px; height: 340px; max-width: 100%; border-radius: 50%; background: var(--primary-soft); top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: .7; }
+.feature.alt .art::before { background: var(--accent-soft); }
+.feature .phone { z-index: 1; }
+.emo { width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; font-size: 28px; background: var(--card); border: 1px solid var(--border); }
+.copy h3 { font-size: clamp(24px, 2.8vw, 32px); line-height: 1.2; margin: 16px 0 10px; }
+.copy p { color: var(--muted); margin: 0 0 14px; }
+.copy ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.copy li { display: flex; gap: 10px; align-items: flex-start; }
+.copy li::before { content: "✓"; flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--success); color: #fff; font-size: 12px; font-weight: 800; display: grid; place-items: center; margin-top: 3px; }
+@media (max-width: 860px) {
+  .feature { grid-template-columns: 1fr; gap: 28px; text-align: center; }
+  .feature.rev .copy { order: 0; }
+  .emo { margin: 0 auto; }
+  .copy ul { text-align: left; max-width: 26em; margin: 0 auto; }
+}
+
+/* Izgara */
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.tile { background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 22px; }
+.tile .emo { width: 46px; height: 46px; font-size: 24px; background: var(--bg); margin: 0; }
+.tile h4 { margin: 14px 0 6px; font-size: 18px; }
+.tile p { margin: 0; color: var(--muted); font-size: 15px; }
+@media (max-width: 860px) { .grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+
+/* Türler ve diller */
+.species { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.sp { background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 18px; }
+.sp .e { font-size: 34px; line-height: 1; }
+.sp h4 { margin: 10px 0 6px; font-size: 17px; }
+.sp ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.sp li { color: var(--muted); font-size: 14px; line-height: 1.4; padding-left: 14px; position: relative; }
+.sp li::before { content: ""; position: absolute; left: 0; top: .5em; width: 6px; height: 6px; border-radius: 50%; background: var(--primary); }
+.extras { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 22px; }
+.extras span { background: var(--accent-soft); border-radius: 999px; padding: 8px 14px; font-weight: 700; font-size: 14px; }
+@media (max-width: 960px) { .species { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 700px) { .species { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 420px) { .species { grid-template-columns: 1fr; } }
+.langs { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 860px; margin: 0 auto; }
+.langs span { background: var(--card); border: 1px solid var(--border); border-radius: 999px; padding: 9px 16px; font-weight: 700; font-size: 15px; }
+
+/* Gizlilik */
+.privacy { background: var(--text); color: #fff; border-radius: 32px; padding: 48px; display: grid; grid-template-columns: 1.2fr 1fr; gap: 36px; align-items: center; }
+.privacy h2 { font-size: clamp(26px, 3.2vw, 36px); margin: 0 0 12px; line-height: 1.2; }
+.privacy p { margin: 0; opacity: .82; }
+.privacy a { color: var(--primary); }
+.checks { display: grid; gap: 12px; }
+.checks div { display: flex; gap: 12px; align-items: center; background: rgba(255, 255, 255, .08); border-radius: 16px; padding: 12px 16px; font-weight: 700; }
+.checks span { font-size: 22px; }
+@media (max-width: 860px) { .privacy { grid-template-columns: 1fr; padding: 32px 24px; } }
+
+/* SSS */
+.faq { max-width: 760px; margin: 0 auto; display: grid; gap: 12px; }
+details { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px 20px; }
+summary { cursor: pointer; font-weight: 800; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; color: var(--primary-dark); font-size: 22px; line-height: 1; }
+details[open] summary::after { content: "–"; }
+details p { color: var(--muted); margin: 10px 0 0; }
+
+/* Son çağrı ve alt bilgi */
+.cta { text-align: center; background: linear-gradient(135deg, var(--primary-soft), var(--accent-soft)); border-radius: 32px; padding: 56px 24px; }
+.cta img { width: 84px; height: 84px; border-radius: 22px; box-shadow: 0 12px 30px rgba(154, 77, 106, .2); }
+.cta h2 { font-size: clamp(28px, 3.6vw, 40px); margin: 16px 0 10px; line-height: 1.15; }
+.cta p { color: var(--muted); margin: 0 0 24px; }
+.cta .stores { justify-content: center; }
+footer { padding: 46px 0 56px; color: var(--muted); font-size: 15px; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; justify-content: space-between; }
+footer nav { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+footer a { color: var(--muted); }
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; }
+.reveal.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } html { scroll-behavior: auto; } }
+</style>
 </head>
 <body>
-<main>
-  <img class="logo" src="/icon.png" alt="Milavi">
-  <h1>Milavi</h1>
-  <p id="tagline">Evcil dostlarının bakımını, aşılarını, ilaçlarını ve sağlık kayıtlarını tek yerde tut. Günlük rutinleri hatırlatır, kayıp ilanı ve QR künye hazırlar.</p>
-  <div class="card">
-    <p id="soon" class="muted">Yakında App Store ve Google Play'de.</p>
+
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/icon.png" alt="">Milavi</a>
+    <nav>
+      <a class="link" href="#ozellikler" data-en="Features">Özellikler</a>
+      <a class="link" href="#turler" data-en="Pets">Türler</a>
+      <a class="link" href="#diller" data-en="Languages">Diller</a>
+      <a class="link" href="#gizlilik" data-en="Privacy">Gizlilik</a>
+      <a class="link" href="#sss" data-en="FAQ">SSS</a>
+      <button class="lang" id="lang" type="button" aria-label="Language">EN</button>
+    </nav>
   </div>
-  <footer>
-    <a href="/privacy/">Gizlilik politikası / Privacy policy</a> · <a href="/terms/">Kullanım koşulları / Terms of use</a> · <a href="mailto:merhaba@milaviapp.com">merhaba@milaviapp.com</a>
-  </footer>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <span class="pill">🐾 <span data-en="Pet care app">Evcil dost bakım uygulaması</span></span>
+      <h1 data-en-html="Everything about your pet’s care, <em>in one place</em>">Dostunun bütün bakımı <em>tek yerde</em></h1>
+      <p class="lead" data-en="Vaccines, medicines, weight and daily routines are always under control. Share care with your family, and act fast with a QR tag and lost-pet alerts if your pet goes missing.">Aşılar, ilaçlar, kilo ve günlük rutinler hep kontrol altında. Bakımı ailenle paylaş; dostun kaybolursa QR künye ve kayıp ilanıyla hızlıca harekete geç.</p>
+      <div class="stores" data-stores></div>
+      <p class="note" data-en="Free to download · No ads · 12 kinds of pets · 24 languages">Ücretsiz indir · Reklam yok · 12 hayvan türü · 24 dil</p>
+    </div>
+    <div class="hero-art">
+      <div class="blob"></div>
+      <div class="float a">💉 <span data-en="Vaccine reminder">Aşı hatırlatması</span></div>
+      <div class="float b">✅ <span data-en="Walk done by Ayşe">Ayşe yürüyüşü yaptı</span></div>
+
+      <!-- Ekran: Bakım -->
+      <div class="phone"><div class="screen">
+        <div class="island"></div>
+        <div class="status"><span>9:41</span><i>▂▄▆ ◉</i></div>
+        <div class="app-head"><div class="ic">🐾</div><div><b data-en="Care">Bakım</b><span data-en="Your pets’ care today">Dostlarının bugünkü bakımı</span></div></div>
+        <div class="body">
+          <div class="chips">
+            <span class="chip on"><span class="av">🐱</span>Pamuk</span>
+            <span class="chip"><span class="av">🐶</span>Karamel</span>
+            <span class="chip"><span class="av">🐰</span>Fındık</span>
+          </div>
+          <div class="c hl">
+            <div class="kicker" data-en="TODAY">BUGÜN</div>
+            <div class="big" data-en="2 care tasks left today">Bugün 2 bakım kaldı</div>
+            <div class="bar"><i></i></div>
+          </div>
+          <div class="c late">
+            <div class="r"><div class="ri p">💉</div><div class="t"><b data-en="Combo vaccine">Karma aşı</b><span data-en="Was due 2 days ago">2 gün önceydi</span></div><span class="tag" data-en="Overdue">Gecikti</span></div>
+          </div>
+          <div class="c">
+            <div class="r"><div class="ri w">🍽️</div><div class="t"><b data-en="Morning food">Sabah maması</b><span data-en="08:10 · Ayşe">08:10 · Ayşe</span></div><span class="ok">✓</span></div>
+            <div class="r"><div class="ri">💧</div><div class="t"><b data-en="Fresh water">Taze su</b><span data-en="08:12 · You">08:12 · Sen</span></div><span class="ok">✓</span></div>
+            <div class="r"><div class="ri p">🪮</div><div class="t"><b data-en="Brushing">Tüy tarama</b><span data-en="Every 2 days">2 günde bir</span></div><span class="ok">✓</span></div>
+            <div class="r"><div class="ri">💊</div><div class="t"><b data-en="Deworming tablet">Parazit tableti</b><span data-en="Today 20:00">Bugün 20:00</span></div><span class="todo"></span></div>
+          </div>
+        </div>
+        <div class="tabbar"><span class="on"><em>🐾</em><b data-en="Care">Bakım</b></span><span><em>📖</em><b data-en="Journal">Günlük</b></span><span><em>📍</em><b data-en="Services">Hizmet</b></span><span><em>💬</em><b data-en="Social">Sosyal</b></span><span><em>👤</em><b data-en="Account">Hesabım</b></span></div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<section id="ozellikler">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="pill">✨ <span data-en="Features">Özellikler</span></span>
+      <h2 data-en="Made for pet parents who don’t want to forget anything">Hiçbir şeyi unutmak istemeyen dost sahipleri için</h2>
+      <p data-en="Cats, dogs, birds, rabbits, fish and more: Milavi fits every pet.">Kedi, köpek, kuş, tavşan, balık ve daha fazlası: Milavi her dosta uyar.</p>
+    </div>
+
+    <!-- Sağlık -->
+    <div class="feature reveal">
+      <div class="copy">
+        <div class="emo">🩺</div>
+        <h3 data-en="Health records, always with you">Sağlık kayıtları hep yanında</h3>
+        <p data-en="Keep vaccines, parasite treatments, medicines and vet visits in one place. Milavi reminds you before the date comes.">Aşıları, parazit uygulamalarını, ilaçları ve veteriner ziyaretlerini tek yerde tut. Tarih gelmeden Milavi hatırlatır.</p>
+        <ul>
+          <li data-en="Reminders for vaccines and medicines, optionally in your phone’s calendar">Aşı ve ilaç hatırlatmaları, istersen telefon takviminde</li>
+          <li data-en="Weight chart and symptom log">Kilo grafiği ve belirti günlüğü</li>
+          <li data-en="Health passport: all records on one page to share or print">Sağlık pasaportu: bütün kayıtlar tek sayfada, paylaş ya da yazdır</li>
+        </ul>
+      </div>
+      <div class="art">
+        <div class="phone"><div class="screen">
+          <div class="island"></div>
+          <div class="status"><span>9:41</span><i>▂▄▆ ◉</i></div>
+          <div class="app-head"><span class="av lg">🐶</span><div><b>Karamel</b><span data-en="Golden Retriever · 3 years">Golden Retriever · 3 yaş</span></div></div>
+          <div class="body">
+            <div class="mini">
+              <div class="c"><b>28,4 kg</b><span data-en="Weight · +0.3">Kilo · +0,3</span></div>
+              <div class="c"><b data-en="14 days">14 gün</b><span data-en="Next vaccine">Sonraki aşı</span></div>
+            </div>
+            <div class="c">
+              <div class="kicker" data-en="WEIGHT">KİLO</div>
+              <svg class="chart" viewBox="0 0 240 70" preserveAspectRatio="none" aria-hidden="true">
+                <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB6B9" stop-opacity=".55"/><stop offset="1" stop-color="#FFB6B9" stop-opacity="0"/></linearGradient></defs>
+                <path d="M0 52 C30 50 40 44 60 42 S100 40 120 34 S160 30 180 24 S220 20 240 16 L240 70 L0 70Z" fill="url(#g)"/>
+                <path d="M0 52 C30 50 40 44 60 42 S100 40 120 34 S160 30 180 24 S220 20 240 16" fill="none" stroke="#9A4D6A" stroke-width="2.5" stroke-linecap="round"/>
+                <circle cx="236" cy="17" r="4" fill="#9A4D6A"/>
+              </svg>
+            </div>
+            <div class="c">
+              <div class="r"><div class="ri p">💉</div><div class="t"><b data-en="Rabies vaccine">Kuduz aşısı</b><span data-en="Next: 12 Mar 2027">Sonraki: 12 Mar 2027</span></div><span class="badge-s" data-en="Done">Yapıldı</span></div>
+              <div class="r"><div class="ri p">💉</div><div class="t"><b data-en="Combo vaccine">Karma aşı</b><span data-en="In 14 days">14 gün sonra</span></div><span class="badge-s p" data-en="Upcoming">Yaklaşıyor</span></div>
+              <div class="r"><div class="ri">🐛</div><div class="t"><b data-en="Internal parasites">İç parazit</b><span data-en="Every 3 months">3 ayda bir</span></div><span class="badge-s" data-en="Done">Yapıldı</span></div>
+              <div class="r"><div class="ri w">🩺</div><div class="t"><b data-en="Vet check-up">Veteriner kontrolü</b><span data-en="Healthy, teeth cleaned">Sağlıklı, diş temizliği yapıldı</span></div></div>
+            </div>
+            <div class="btn-s">📄 <span data-en="Health passport">Sağlık pasaportu</span></div>
+          </div>
+          <div class="tabbar"><span class="on"><em>🐾</em><b data-en="Care">Bakım</b></span><span><em>📖</em><b data-en="Journal">Günlük</b></span><span><em>📍</em><b data-en="Services">Hizmet</b></span><span><em>💬</em><b data-en="Social">Sosyal</b></span><span><em>👤</em><b data-en="Account">Hesabım</b></span></div>
+        </div></div>
+      </div>
+    </div>
+
+    <!-- Hatırlatmalar -->
+    <div class="feature rev alt reveal">
+      <div class="copy">
+        <div class="emo">🔔</div>
+        <h3 data-en="Reminders that don’t let anything slip">Hiçbir şeyi kaçırmayan hatırlatmalar</h3>
+        <p data-en="Milavi lets you know when food, water, litter, medicine or a vaccine is due. Tap “Done” right on the notification without opening the app.">Mama, su, kum, ilaç ya da aşı zamanı geldiğinde Milavi haber verir. Uygulamayı açmadan bildirimin üstündeki “Yaptım” düğmesiyle işaretle.</p>
+        <ul>
+          <li data-en="Medicine doses at the right time, and once more an hour later if missed">İlaç dozu saatinde, verilmezse bir saat sonra bir kez daha</li>
+          <li data-en="Gentle nudges for overdue care, but never between 23:00 and 08:00">Geciken bakım için nazik hatırlatma; 23:00–08:00 arası asla</li>
+          <li data-en="Vaccine dates synced to your phone’s calendar, updated when you change them">Aşı günleri telefon takvimine eşitlenir, değiştirince güncellenir</li>
+          <li data-en="A heads-up 3 days before food or supplies run out">Mama ya da malzeme bitmeden 3 gün önce uyarı</li>
+          <li data-en="Sound and vibration on or off; reminders work even offline">Ses ve titreşim isteğe bağlı; hatırlatmalar internetsiz de çalışır</li>
+        </ul>
+      </div>
+      <div class="art">
+        <div class="phone"><div class="screen lock">
+          <div class="island"></div>
+          <div class="status"><span>9:41</span><i>▂▄▆ ◉</i></div>
+          <div class="lock-time"><small data-en="Saturday, 12 December">12 Aralık Cumartesi</small><b>8:00</b></div>
+          <div class="body">
+            <div class="ntf">
+              <div class="hd"><img src="/icon.png" alt="">MILAVI<span data-en="now">şimdi</span></div>
+              <b data-en="🍽️ Time for Pamuk’s food">🍽️ Pamuk’un mama vakti</b>
+              <p data-en="Morning food is waiting.">Sabah maması bekliyor.</p>
+              <span class="act" data-en="✓ Done">✓ Yaptım</span>
+            </div>
+            <div class="ntf">
+              <div class="hd"><img src="/icon.png" alt="">MILAVI<span data-en="7:30">7:30</span></div>
+              <b data-en="💊 Karamel’s medicine">💊 Karamel’in ilacı</b>
+              <p data-en="Antibiotic · 1 tablet">Antibiyotik · 1 tablet</p>
+              <span class="act" data-en="✓ Given">✓ Verdim</span>
+            </div>
+            <div class="ntf">
+              <div class="hd"><img src="/icon.png" alt="">MILAVI<span data-en="yesterday">dün</span></div>
+              <b data-en="💉 Combo vaccine in 3 days">💉 Karma aşıya 3 gün kaldı</b>
+              <p data-en="Karamel · 15 December">Karamel · 15 Aralık</p>
+            </div>
+            <div class="ntf">
+              <div class="hd">📅 <span style="margin-left:0" data-en="CALENDAR · Milavi Vaccines">TAKVİM · Milavi Aşıları</span></div>
+              <div class="cal" style="margin-top:5px"><div class="d" data-en-html="DEC<b>15</b>">ARA<b>15</b></div><div><b style="margin:0" data-en="Karamel – Combo vaccine">Karamel – Karma aşı</b><p data-en="All day">Tüm gün</p></div></div>
+            </div>
+          </div>
+          <div style="height:14px"></div>
+        </div></div>
+      </div>
+    </div>
+
+    <!-- Aile -->
+    <div class="feature reveal">
+      <div class="copy">
+        <div class="emo">👨‍👩‍👧</div>
+        <h3 data-en="Care for them together">Birlikte bakın</h3>
+        <p data-en="Invite your family, flatmates or pet sitter. Everyone sees and updates the same records, so nobody feeds the cat twice.">Aileni, ev arkadaşını ya da bakıcını davet et. Herkes aynı kayıtları görür ve günceller; kedi iki kez mama yemez.</p>
+        <ul>
+          <li data-en="See who did what, and when">Kimin neyi ne zaman yaptığını gör</li>
+          <li data-en="Synced across phones in the cloud">Bulutta, telefonlar arasında eşitlenir</li>
+          <li data-en="A one-page care note for your pet sitter">Bakıcı için tek sayfalık bakım notu</li>
+        </ul>
+      </div>
+      <div class="art">
+        <div class="phone"><div class="screen">
+          <div class="island"></div>
+          <div class="status"><span>9:41</span><i>▂▄▆ ◉</i></div>
+          <div class="app-head"><span class="av lg">🐱</span><div><b>Pamuk</b><span data-en="Cared for by 3 people">3 kişi bakıyor</span></div></div>
+          <div class="body">
+            <div class="c">
+              <div class="kicker" data-en="CARETAKERS">BAKANLAR</div>
+              <div class="r" style="margin-top:6px"><div class="faces"><span class="av">👩</span><span class="av" style="background:#DDF0F3">👨</span><span class="av" style="background:#FFE3E4">👧</span></div><div class="t"><b data-en="You, Ayşe and Elif">Sen, Ayşe ve Elif</b><span data-en="Owner: you">Sahibi: sen</span></div></div>
+            </div>
+            <div class="c">
+              <div class="kicker" data-en="TODAY">BUGÜN</div>
+              <div class="r" style="margin-top:6px"><span class="av">👩</span><div class="t"><b data-en="Ayşe gave the food">Ayşe mamayı verdi</b><span>08:10</span></div><span class="ok">✓</span></div>
+              <div class="r"><span class="av" style="background:#FFE3E4">👧</span><div class="t"><b data-en="Elif cleaned the litter">Elif kumu temizledi</b><span>12:35</span></div><span class="ok">✓</span></div>
+              <div class="r"><span class="av" style="background:#DDF0F3">👨</span><div class="t"><b data-en="You played together">Sen oyun oynadın</b><span>18:20</span></div><span class="ok">✓</span></div>
+            </div>
+            <div class="c">
+              <div class="r"><div class="ri w">📝</div><div class="t"><b data-en="Sitter note">Bakıcı notu</b><span data-en="Food, medicine and vet details on one page">Mama, ilaç ve veteriner bilgisi tek sayfada</span></div></div>
+            </div>
+            <div class="btn-s">➕ <span data-en="Invite a caretaker">Bakıcı davet et</span></div>
+          </div>
+          <div class="tabbar"><span class="on"><em>🐾</em><b data-en="Care">Bakım</b></span><span><em>📖</em><b data-en="Journal">Günlük</b></span><span><em>📍</em><b data-en="Services">Hizmet</b></span><span><em>💬</em><b data-en="Social">Sosyal</b></span><span><em>👤</em><b data-en="Account">Hesabım</b></span></div>
+        </div></div>
+      </div>
+    </div>
+
+    <!-- QR künye ve kayıp -->
+    <div class="feature rev alt reveal">
+      <div class="copy">
+        <div class="emo">🔎</div>
+        <h3 data-en="QR tag and lost-pet alerts">QR künye ve kayıp ilanı</h3>
+        <p data-en="Put the QR code on your pet’s collar. Whoever finds them scans it and sees only the contact details you chose.">QR kodu dostunun tasmasına tak. Onu bulan kişi kodu okutur ve yalnızca senin seçtiğin iletişim bilgilerini görür.</p>
+        <ul>
+          <li data-en="Make a lost-pet poster in seconds">Saniyeler içinde kayıp afişi hazırla</li>
+          <li data-en="Alert Milavi users within 5 km">5 km içindeki Milavi kullanıcılarına haber ver</li>
+          <li data-en="Your exact location is never shown">Tam konumun hiçbir zaman gösterilmez</li>
+        </ul>
+      </div>
+      <div class="art">
+        <div class="phone"><div class="screen">
+          <div class="island"></div>
+          <div class="status"><span>9:41</span><i>▂▄▆ ◉</i></div>
+          <div class="app-head"><div class="ic">🏷️</div><div><b data-en="QR tag">QR künye</b><span>Karamel</span></div></div>
+          <div class="body">
+            <div class="tagcard">
+              <div class="kicker" data-en="IF YOU FOUND ME">BENİ BULDUYSAN</div>
+              <div class="qr" id="qr"></div>
+              <div class="big">🐶 Karamel</div>
+              <div style="font-size:11px;opacity:.85" data-en="Scan the code with your phone camera">Kodu telefon kamerasıyla okut</div>
+            </div>
+            <div class="poster">
+              <div class="h" data-en="LOST">KAYIP</div>
+              <div class="r" style="padding:8px 10px"><span class="av lg">🐶</span><div class="t"><b data-en="Have you seen this pet?">Bu dostu gördünüz mü?</b><span data-en="Last seen: Moda Park">Son görüldüğü yer: Moda Parkı</span></div></div>
+            </div>
+            <div class="c">
+              <div class="r"><div class="ri p">📣</div><div class="t"><b data-en="Alert sent">Uyarı gönderildi</b><span data-en="To 48 people within 5 km">5 km içindeki 48 kişiye</span></div></div>
+            </div>
+          </div>
+          <div class="tabbar"><span class="on"><em>🐾</em><b data-en="Care">Bakım</b></span><span><em>📖</em><b data-en="Journal">Günlük</b></span><span><em>📍</em><b data-en="Services">Hizmet</b></span><span><em>💬</em><b data-en="Social">Sosyal</b></span><span><em>👤</em><b data-en="Account">Hesabım</b></span></div>
+        </div></div>
+      </div>
+    </div>
+
+    <!-- Topluluk -->
+    <div class="feature reveal">
+      <div class="copy">
+        <div class="emo">📸</div>
+        <h3 data-en="A friendly pet community">Sevimli bir dost topluluğu</h3>
+        <p data-en="Share your pet’s best moments, follow other pets, like and comment. Only animal photos, no ads.">Dostunun en güzel anlarını paylaş, diğer dostları takip et, beğen ve yorum yap. Yalnızca hayvan fotoğrafları, reklam yok.</p>
+        <ul>
+          <li data-en="Private account and blocking">Gizli hesap ve engelleme</li>
+          <li data-en="Reports are reviewed by moderators">Şikâyetler yöneticiler tarafından incelenir</li>
+          <li data-en="Find friends who already use Milavi">Milavi kullanan arkadaşlarını bul</li>
+        </ul>
+      </div>
+      <div class="art">
+        <div class="phone"><div class="screen">
+          <div class="island"></div>
+          <div class="status"><span>9:41</span><i>▂▄▆ ◉</i></div>
+          <div class="app-head"><div class="ic">💬</div><div><b data-en="Social">Sosyal</b><span data-en="Pet parents community">Dost sahipleri topluluğu</span></div></div>
+          <div class="body">
+            <div class="c">
+              <div class="r"><span class="av" style="background:#DDF0F3">🐕</span><div class="t"><b>@boncuk.golden</b><span data-en="2 h ago">2 sa önce</span></div></div>
+              <div class="post-img" style="margin-top:8px">🐕</div>
+              <div style="margin:8px 0 6px" data-en="First day at the beach! 🌊">Denizle ilk tanışma! 🌊</div>
+              <div class="acts"><span class="on">❤️ 128</span><span>💬 14</span></div>
+            </div>
+            <div class="c">
+              <div class="r"><span class="av">🐈</span><div class="t"><b>@pamuk.kedi</b><span data-en="5 h ago">5 sa önce</span></div></div>
+              <div class="post-img b" style="margin-top:8px">😺</div>
+            </div>
+          </div>
+          <div class="tabbar"><span><em>🐾</em><b data-en="Care">Bakım</b></span><span><em>📖</em><b data-en="Journal">Günlük</b></span><span><em>📍</em><b data-en="Services">Hizmet</b></span><span class="on"><em>💬</em><b data-en="Social">Sosyal</b></span><span><em>👤</em><b data-en="Account">Hesabım</b></span></div>
+        </div></div>
+      </div>
+    </div>
+
+    <!-- Avatar -->
+    <div class="feature rev alt reveal">
+      <div class="copy">
+        <div class="emo">🪄</div>
+        <h3 data-en="Turn your pet into art">Dostunu bir çizime dönüştür</h3>
+        <p data-en="Pick a photo; AI draws a cute cartoon avatar of your pet for its profile.">Bir fotoğraf seç; yapay zekâ dostunun profili için çizgi film tarzında sevimli bir avatar çizsin.</p>
+        <ul>
+          <li data-en="Saved as your pet’s profile picture">Dostunun profil resmi olarak kaydedilir</li>
+          <li data-en="Your photo isn’t stored on our servers">Fotoğrafın sunucularımızda saklanmaz</li>
+        </ul>
+      </div>
+      <div class="art">
+        <div class="phone"><div class="screen">
+          <div class="island"></div>
+          <div class="status"><span>9:41</span><i>▂▄▆ ◉</i></div>
+          <div class="app-head"><div class="ic">🎨</div><div><b data-en="AI avatar">Yapay zekâ avatar</b><span>Pamuk</span></div></div>
+          <div class="body">
+            <div class="c">
+              <div class="ava-pair"><div class="ph">🐈</div><b style="font-size:18px">→</b><div class="ph art">🐱</div></div>
+            </div>
+            <div class="c">
+              <div class="r"><div class="ri p">📷</div><div class="t"><b data-en="Pick a photo">Bir fotoğraf seç</b><span data-en="A clear photo of your pet’s face works best">Yüzü net görünen bir fotoğraf en iyisi</span></div><span class="ok">✓</span></div>
+            </div>
+            <div class="btn-s">✨ <span data-en="Draw avatar">Avatar çiz</span></div>
+            <div class="c">
+              <div class="r"><div class="ri">🖼️</div><div class="t"><b data-en="Saved to profile">Profile kaydedildi</b><span data-en="Also in Memories">Anılar’da da duruyor</span></div><span class="ok">✓</span></div>
+            </div>
+          </div>
+          <div class="tabbar"><span class="on"><em>🐾</em><b data-en="Care">Bakım</b></span><span><em>📖</em><b data-en="Journal">Günlük</b></span><span><em>📍</em><b data-en="Services">Hizmet</b></span><span><em>💬</em><b data-en="Social">Sosyal</b></span><span><em>👤</em><b data-en="Account">Hesabım</b></span></div>
+        </div></div>
+      </div>
+    </div>
+    <!-- Temalar -->
+    <div class="feature reveal">
+      <div class="copy">
+        <div class="emo">🎨</div>
+        <h3 data-en="Make it yours">Tamamen sana göre</h3>
+        <p data-en="Pick the colors, font and look you like. Milavi adapts to you, not the other way round.">Sevdiğin renkleri, yazı tipini ve görünümü seç. Milavi sana uyar, sen ona değil.</p>
+        <div class="themes">
+          <span class="th"><i style="background:linear-gradient(135deg,#FFF8F5 50%,#FFB6B9 50%)"></i><span data-en="Milavi">Milavi</span></span>
+          <span class="th"><i style="background:linear-gradient(135deg,#FAF6F0 50%,#AF8EB1 50%)"></i><span data-en="Lavender">Lavanta</span></span>
+          <span class="th"><i style="background:linear-gradient(135deg,#FEFAF3 50%,#B8CFB3 50%)"></i><span data-en="Sage">Adaçayı</span></span>
+          <span class="th"><i style="background:linear-gradient(135deg,#F8F5EC 50%,#A6C8E2 50%)"></i><span data-en="Sky">Gökyüzü</span></span>
+          <span class="th"><i style="background:linear-gradient(135deg,#FFFAEC 50%,#FFCB56 50%)"></i><span data-en="Sunshine">Güneş</span></span>
+          <span class="th"><i style="background:linear-gradient(135deg,#0B132B 50%,#5BC0BE 50%)"></i><span data-en="Midnight Blue">Gece Mavisi</span></span>
+          <span class="th"><i style="background:linear-gradient(135deg,#091413 50%,#B0E4CC 50%)"></i><span data-en="Forest">Orman</span></span>
+        </div>
+        <ul style="margin-top:14px">
+          <li data-en="7 color themes, including two dark ones">7 renk teması, ikisi koyu</li>
+          <li data-en="Light, dark or match your phone">Açık, koyu ya da telefona göre</li>
+          <li data-en="5 rounded, friendly fonts">5 yuvarlak hatlı, sevimli yazı tipi</li>
+          <li data-en="Pet drawings in your pet’s own coat color and pattern">Dostunun kendi tüy rengi ve desenine göre çizim</li>
+          <li data-en="Your own currency and language; notification sound and vibration on or off">Kendi para birimin ve dilin; bildirim sesi ve titreşimi açık ya da kapalı</li>
+        </ul>
+        <p class="note" style="margin-top:12px" data-en="Some themes and fonts are part of Plus and Pro.">Bazı temalar ve yazı tipleri Plus ve Pro üyeliğe dahildir.</p>
+      </div>
+      <div class="art">
+        <div class="phone"><div class="screen">
+          <div class="island"></div>
+          <div class="status"><span>9:41</span><i>▂▄▆ ◉</i></div>
+          <div class="app-head"><div class="ic">⚙️</div><div><b data-en="Appearance">Görünüm</b><span data-en="Settings">Ayarlar</span></div></div>
+          <div class="body">
+            <div class="c">
+              <div class="kicker" data-en="MODE">MOD</div>
+              <div class="seg"><span data-en="Light">Açık</span><span data-en="Dark">Koyu</span><span class="on" data-en="Match phone">Telefona göre</span></div>
+            </div>
+            <div class="c">
+              <div class="kicker" data-en="COLOR THEME">RENK TEMASI</div>
+              <div class="sw">
+                <div class="on" style="background:#FFF8F5;--p:#FFB6B9"></div>
+                <div style="background:#FAF6F0;--p:#AF8EB1"></div>
+                <div style="background:#FEFAF3;--p:#B8CFB3"></div>
+                <div style="background:#F8F5EC;--p:#A6C8E2"></div>
+                <div style="background:#FFFAEC;--p:#FFCB56"></div>
+                <div style="background:#0B132B;--p:#5BC0BE"></div>
+                <div style="background:#091413;--p:#B0E4CC"></div>
+                <div style="background:#222831;--p:#FFD369"></div>
+              </div>
+            </div>
+            <div class="c">
+              <div class="kicker" data-en="FONT">YAZI TİPİ</div>
+              <div class="fonts">
+                <span class="on">Playpen Sans <b>✓</b></span>
+                <span>Nunito</span>
+                <span>Quicksand</span>
+                <span>Fredoka</span>
+              </div>
+            </div>
+          </div>
+          <div class="tabbar"><span><em>🐾</em><b data-en="Care">Bakım</b></span><span><em>📖</em><b data-en="Journal">Günlük</b></span><span><em>📍</em><b data-en="Services">Hizmet</b></span><span><em>💬</em><b data-en="Social">Sosyal</b></span><span class="on"><em>👤</em><b data-en="Account">Hesabım</b></span></div>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="turler" style="padding-top:20px">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="pill">🐾 <span data-en="12 kinds of pets">12 hayvan türü</span></span>
+      <h2 data-en="Care made for each kind of pet">Her türe özel bakım</h2>
+      <p data-en="When you add a pet, Milavi suggests the right vaccines, routines and reminders for its species.">Dostunu eklediğinde Milavi, türüne uygun aşıları, rutinleri ve hatırlatmaları önerir.</p>
+    </div>
+    <div class="species">
+      <div class="sp reveal"><div class="e">🐱</div><h4 data-en="Cat">Kedi</h4><ul>
+          <li data-en="Combo and FeLV vaccines">Karma ve lösemi aşısı</li>
+          <li data-en="Hairball (malt paste) tracking">Tüy yumağı (malt) takibi</li>
+          <li data-en="Brushing schedule by breed">Cinsine göre tarama sıklığı</li>
+          <li data-en="Daily food calorie calculator">Günlük mama kalorisi hesabı</li>
+        </ul></div>
+      <div class="sp reveal"><div class="e">🐶</div><h4 data-en="Dog">Köpek</h4><ul>
+          <li data-en="Combo and kennel cough vaccines">Karma ve bronşin aşısı</li>
+          <li data-en="Walks with a step counter">Yürüyüş ve adım sayacı</li>
+          <li data-en="Brushing schedule by breed">Cinsine göre tarama sıklığı</li>
+          <li data-en="Daily food calorie calculator">Günlük mama kalorisi hesabı</li>
+        </ul></div>
+      <div class="sp reveal"><div class="e">🐦</div><h4 data-en="Bird">Kuş</h4><ul>
+          <li data-en="Beak and nail checks">Gaga ve tırnak kontrolü</li>
+          <li data-en="Cage cleaning">Kafes temizliği</li>
+          <li data-en="Out-of-cage time reminders">Kafes dışı vakit hatırlatması</li>
+        </ul></div>
+      <div class="sp reveal"><div class="e">🐠</div><h4 data-en="Fish">Balık</h4><ul>
+          <li data-en="Filter cleaning">Filtre temizliği</li>
+          <li data-en="Water tests">Su testi</li>
+          <li data-en="Feeding reminders">Yem hatırlatması</li>
+        </ul></div>
+      <div class="sp reveal"><div class="e">🐰</div><h4 data-en="Rabbit">Tavşan</h4><ul>
+          <li data-en="RHD and myxomatosis vaccines">RHD ve miksomatozis aşıları</li>
+          <li data-en="Litter and grooming">Kum ve tüy bakımı</li>
+          <li data-en="Nail trims">Tırnak kesimi</li>
+        </ul></div>
+      <div class="sp reveal"><div class="e">🥬</div><h4 data-en="Guinea pig">Ginepig</h4><ul>
+          <li data-en="Vitamin C supplements">C vitamini desteği</li>
+          <li data-en="Cage cleaning">Kafes temizliği</li>
+          <li data-en="Nail trims">Tırnak kesimi</li>
+        </ul></div>
+      <div class="sp reveal"><div class="e">🐹</div><h4 data-en="Hamster">Hamster</h4><ul>
+          <li data-en="Play time at its active hours">Gece aktif saatlere göre oyun</li>
+          <li data-en="Cage cleaning">Kafes temizliği</li>
+        </ul></div>
+      <div class="sp reveal"><div class="e">🏜️</div><h4 data-en="Chinchilla">Şinşilla</h4><ul>
+          <li data-en="Dust bath supplies">Kum banyosu malzemesi</li>
+          <li data-en="Evening play time">Akşam oyun vakti</li>
+        </ul></div>
+      <div class="sp reveal"><div class="e">💉</div><h4 data-en="Ferret">Gelincik</h4><ul>
+          <li data-en="Distemper vaccine">Gençlik (distemper) aşısı</li>
+          <li data-en="Play twice a day">Günde iki kez oyun</li>
+          <li data-en="Litter and grooming">Kum ve tüy bakımı</li>
+        </ul></div>
+      <div class="sp reveal"><div class="e">🐢</div><h4 data-en="Turtle">Kaplumbağa</h4><ul>
+          <li data-en="UVB lamp replacement">UVB lamba değişimi</li>
+          <li data-en="Filter cleaning">Filtre temizliği</li>
+          <li data-en="Fecal (parasite) checks">Dışkı (parazit) kontrolü</li>
+        </ul></div>
+      <div class="sp reveal"><div class="e">🦎</div><h4 data-en="Reptile">Sürüngen</h4><ul>
+          <li data-en="UVB lamp replacement">UVB lamba değişimi</li>
+          <li data-en="Calcium and vitamin powder">Kalsiyum ve vitamin tozu</li>
+          <li data-en="Fecal (parasite) checks">Dışkı (parazit) kontrolü</li>
+        </ul></div>
+      <div class="sp reveal"><div class="e">🐾</div><h4 data-en="Other">Diğer</h4><ul>
+          <li data-en="Create your own routines and records">Kendi rutinlerini ve kayıtlarını oluştur</li>
+        </ul></div>
+    </div>
+    <div class="extras reveal">
+      <span data-en="🧬 Breed list with coat types">🧬 Tüy tipleriyle cins listesi</span>
+      <span data-en="⚠️ Toxic food lists for cats, dogs, birds and small pets">⚠️ Kedi, köpek, kuş ve küçük dostlar için zehirli besin listeleri</span>
+      <span data-en="🔔 Reminders tuned to each species">🔔 Türüne göre ayarlanmış hatırlatmalar</span>
+    </div>
+  </div>
+</section>
+
+<section id="diller" style="padding-top:20px">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="pill">🌍 <span data-en="24 languages">24 dil</span></span>
+      <h2 data-en="Speaks your language">Senin dilini konuşur</h2>
+      <p data-en="Milavi is fully translated into 24 languages, right-to-left languages included. Change it anytime in Settings.">Milavi sağdan sola yazılan diller dahil 24 dile tamamen çevrildi. Dili istediğin an Ayarlar’dan değiştirebilirsin.</p>
+    </div>
+    <div class="langs reveal">
+      <span lang="tr" dir="auto">Türkçe</span>
+      <span lang="en" dir="auto">English</span>
+      <span lang="de" dir="auto">Deutsch</span>
+      <span lang="es" dir="auto">Español</span>
+      <span lang="pt" dir="auto">Português (Brasil)</span>
+      <span lang="it" dir="auto">Italiano</span>
+      <span lang="fr" dir="auto">Français</span>
+      <span lang="ru" dir="auto">Русский</span>
+      <span lang="pl" dir="auto">Polski</span>
+      <span lang="nl" dir="auto">Nederlands</span>
+      <span lang="id" dir="auto">Bahasa Indonesia</span>
+      <span lang="vi" dir="auto">Tiếng Việt</span>
+      <span lang="ar" dir="auto">العربية</span>
+      <span lang="ur" dir="auto">اردو</span>
+      <span lang="zh" dir="auto">中文</span>
+      <span lang="ja" dir="auto">日本語</span>
+      <span lang="ko" dir="auto">한국어</span>
+      <span lang="hi" dir="auto">हिन्दी</span>
+      <span lang="bn" dir="auto">বাংলা</span>
+      <span lang="th" dir="auto">ไทย</span>
+      <span lang="uz" dir="auto">Oʻzbekcha</span>
+      <span lang="ky" dir="auto">Кыргызча</span>
+      <span lang="hy" dir="auto">Հայերեն</span>
+      <span lang="az" dir="auto">Azərbaycanca</span>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:20px">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2 data-en="And much more">Ve çok daha fazlası</h2>
+    </div>
+    <div class="grid">
+      <div class="tile reveal"><div class="emo">🍽️</div><h4 data-en="Food and routines">Mama ve rutinler</h4><p data-en="Food, water, litter, grooming: set it once, get reminded.">Mama, su, kum, tüy bakımı: bir kez ayarla, hatırlatılsın.</p></div>
+      <div class="tile reveal"><div class="emo">🚶</div><h4 data-en="Walks">Yürüyüşler</h4><p data-en="Track walks and steps with your phone.">Yürüyüşleri ve adımları telefonunla takip et.</p></div>
+      <div class="tile reveal"><div class="emo">💸</div><h4 data-en="Expenses">Masraflar</h4><p data-en="See what you spend on food, vet and supplies.">Mama, veteriner ve malzemeye ne harcadığını gör.</p></div>
+      <div class="tile reveal"><div class="emo">📖</div><h4 data-en="Journal and memories">Günlük ve anılar</h4><p data-en="Notes and photos of your best days together.">Birlikte geçen güzel günlerin notları ve fotoğrafları.</p></div>
+      <div class="tile reveal"><div class="emo">⚠️</div><h4 data-en="Toxic foods and first aid">Zehirli besinler ve ilk yardım</h4><p data-en="Check quickly what’s dangerous for your pet.">Dostun için neyin tehlikeli olduğuna hemen bak.</p></div>
+      <div class="tile reveal"><div class="emo">✈️</div><h4 data-en="Travel guide">Seyahat rehberi</h4><p data-en="What to prepare before travelling with your pet.">Dostunla yola çıkmadan önce neleri hazırlaman gerektiği.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="gizlilik">
+  <div class="wrap">
+    <div class="privacy reveal">
+      <div>
+        <h2 data-en="Your data stays yours">Verilerin sende kalır</h2>
+        <p data-en-html="Milavi shows no ads, uses no tracking or analytics tools and never sells your data. You can delete your account and all cloud records at any time. <a href='/privacy/'>Privacy policy</a>">Milavi reklam göstermez, takip ya da analiz aracı kullanmaz ve verilerini asla satmaz. Hesabını ve buluttaki bütün kayıtlarını istediğin an silebilirsin. <a href="/privacy/">Gizlilik politikası</a></p>
+      </div>
+      <div class="checks">
+        <div><span>🚫</span><b data-en="No ads">Reklam yok</b></div>
+        <div><span>🙈</span><b data-en="No tracking or analytics">Takip ve analiz yok</b></div>
+        <div><span>🔒</span><b data-en="Encrypted connection">Şifreli bağlantı</b></div>
+        <div><span>🗑️</span><b data-en="Delete your account anytime">Hesabını istediğin an sil</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="sss" style="padding-top:20px">
+  <div class="wrap">
+    <div class="sec-head reveal"><h2 data-en="Frequently asked questions">Sık sorulan sorular</h2></div>
+    <div class="faq">
+      <details class="reveal"><summary data-en="Is Milavi free?">Milavi ücretsiz mi?</summary><p data-en="Yes. Milavi’s core features are free. Plus and Pro subscriptions will unlock extra features.">Evet. Milavi’nin temel özellikleri ücretsizdir. Plus ve Pro abonelikleri ek özellikler açacak.</p></details>
+      <details class="reveal"><summary data-en="Which pets does it support?">Hangi hayvanlar için uygun?</summary><p data-en="Cats, dogs, birds, fish, rabbits, guinea pigs, hamsters, chinchillas, ferrets, turtles, reptiles and others.">Kedi, köpek, kuş, balık, tavşan, ginepig, hamster, çinçilla, gelincik, kaplumbağa, sürüngen ve diğerleri.</p></details>
+      <details class="reveal"><summary data-en="Can my family use it too?">Ailem de kullanabilir mi?</summary><p data-en="Yes. Share a pet with an invite code; everyone sees and updates the same records on their own phone.">Evet. Dostunu bir davet koduyla paylaş; herkes kendi telefonunda aynı kayıtları görür ve günceller.</p></details>
+      <details class="reveal"><summary data-en="Does Milavi replace my vet?">Milavi veterinerin yerini tutar mı?</summary><p data-en="No. Milavi helps you keep records and remember dates. Always talk to your vet before making medical decisions.">Hayır. Milavi kayıt tutmana ve tarihleri hatırlamana yardım eder. Tıbbi kararlar için mutlaka veterinerine danış.</p></details>
+      <details class="reveal"><summary data-en="How do I delete my account?">Hesabımı nasıl silerim?</summary><p data-en-html="In the app: My account → Account and cloud → Delete account. <a href='/delete-account/'>Details</a>">Uygulamada: Hesabım → Hesap ve bulut → Hesabı sil. <a href="/delete-account/">Ayrıntılar</a></p></details>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="cta reveal">
+      <img src="/icon.png" alt="Milavi">
+      <h2 data-en="Give your pet the care they deserve">Dostuna hak ettiği bakımı ver</h2>
+      <p data-en="Download Milavi for free.">Milavi’yi ücretsiz indir.</p>
+      <div class="stores" data-stores></div>
+    </div>
+  </div>
+</section>
 </main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Karanfeel Labs</span>
+    <nav>
+      <a href="/privacy/" data-en="Privacy policy">Gizlilik politikası</a>
+      <a href="/terms/" data-en="Terms of use">Kullanım koşulları</a>
+      <a href="/delete-account/" data-en="Delete account">Hesap silme</a>
+      <a href="mailto:merhaba@milaviapp.com">merhaba@milaviapp.com</a>
+    </nav>
+  </div>
+</footer>
+
 <script>
-  if (!navigator.language.toLowerCase().startsWith('tr')) {
-    document.documentElement.lang = 'en';
-    document.getElementById('tagline').textContent = 'Keep your pets’ care, vaccines, medicines and health records in one place. Milavi reminds you of daily routines and prepares lost-pet posters and QR tags.';
-    document.getElementById('soon').textContent = 'Coming soon to the App Store and Google Play.';
-  }
+// Mağaza bağlantıları: uygulama yayınlanınca adresi yaz; boşsa düğme "Yakında" olarak görünür.
+const STORES = {
+  play: '', // https://play.google.com/store/apps/details?id=com.milavi.app
+  ios: '',  // https://apps.apple.com/app/idXXXXXXXXX
+};
+
+const ICON = {
+  play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#34A853" d="M3.6 2.3 13.4 12l-9.8 9.7c-.4-.2-.6-.6-.6-1.1V3.4c0-.5.2-.9.6-1.1Z"/><path fill="#FBBC04" d="m16.8 15.4-3.4-3.4 3.4-3.4 3.9 2.2c1.1.6 1.1 1.8 0 2.4l-3.9 2.2Z"/><path fill="#4285F4" d="M16.8 15.4 13.4 12l-9.8 9.7c.4.2.9.2 1.4-.1l11.8-6.2Z"/><path fill="#EA4335" d="M16.8 8.6 5 2.4c-.5-.3-1-.3-1.4-.1l9.8 9.7 3.4-3.4Z"/></svg>',
+  ios: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9s-2-.9-3.4-.9C5.9 6.8 4.2 7.8 3.3 9.4c-1.9 3.3-.5 8.1 1.3 10.8.9 1.3 2 2.7 3.4 2.7 1.4-.1 1.9-.9 3.5-.9s2.1.9 3.5.9 2.4-1.3 3.2-2.6c1-1.5 1.4-2.9 1.4-3-.1 0-2.8-1.1-2.9-4.2v-.5ZM13.9 4.9c.7-.9 1.2-2.1 1.1-3.3-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.2 1.1.1 2.3-.6 3-1.5Z"/></svg>',
+};
+
+let lang = (new URLSearchParams(location.search).get('lang') || navigator.language || 'tr').toLowerCase().startsWith('tr') ? 'tr' : 'en';
+
+function storeButtons() {
+  const tr = lang === 'tr';
+  const item = (key, name) => {
+    const url = STORES[key];
+    const small = url ? (tr ? 'Şimdi indir' : key === 'play' ? 'Get it on' : 'Download on the') : (tr ? 'Yakında' : 'Coming soon to');
+    const open = url ? `<a class="store" href="${url}" rel="noopener">` : '<span class="store soon" aria-disabled="true">';
+    const close = url ? '</a>' : '</span>';
+    return `${open}${ICON[key]}<span><small>${small}</small><b>${name}</b></span>${close}`;
+  };
+  document.querySelectorAll('[data-stores]').forEach((el) => {
+    el.innerHTML = item('play', 'Google Play') + item('ios', 'App Store');
+  });
+}
+
+// Türkçe metin HTML'de; İngilizcesi data-en / data-en-html özniteliklerinde.
+document.querySelectorAll('[data-en],[data-en-html]').forEach((el) => {
+  el.dataset.tr = el.innerHTML;
+});
+function apply() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-tr]').forEach((el) => {
+    if (lang === 'tr') el.innerHTML = el.dataset.tr;
+    else if (el.dataset.enHtml != null) el.innerHTML = el.dataset.enHtml;
+    else el.textContent = el.dataset.en;
+  });
+  document.title = lang === 'tr' ? 'Milavi – Evcil dostlarının bakımı tek yerde' : 'Milavi – Your pet’s care in one place';
+  document.getElementById('lang').textContent = lang === 'tr' ? 'EN' : 'TR';
+  storeButtons();
+}
+document.getElementById('lang').addEventListener('click', () => {
+  lang = lang === 'tr' ? 'en' : 'tr';
+  apply();
+});
+apply();
+
+// Süs QR kodu (gerçek bir adres taşımaz).
+(function () {
+  const n = 21, cells = [];
+  let s = 7;
+  const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+  const finder = (x, y) => {
+    for (let i = 0; i < 7; i++) for (let j = 0; j < 7; j++) {
+      const edge = i === 0 || i === 6 || j === 0 || j === 6;
+      const core = i >= 2 && i <= 4 && j >= 2 && j <= 4;
+      if (edge || core) cells.push([x + i, y + j]);
+    }
+  };
+  const inFinder = (x, y) => (x < 8 && y < 8) || (x > n - 9 && y < 8) || (x < 8 && y > n - 9);
+  finder(0, 0); finder(n - 7, 0); finder(0, n - 7);
+  for (let x = 0; x < n; x++) for (let y = 0; y < n; y++) if (!inFinder(x, y) && rnd() > 0.52) cells.push([x, y]);
+  const rects = cells.map(([x, y]) => `<rect x="${x}" y="${y}" width="1" height="1"/>`).join('');
+  document.getElementById('qr').innerHTML = `<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" aria-hidden="true"><g fill="#3B2F33">${rects}</g></svg>`;
+})();
+
+// Kaydırınca beliren bölümler ve üst çubuğun alt çizgisi.
+const io = 'IntersectionObserver' in window ? new IntersectionObserver((entries) => {
+  entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+}, { threshold: 0.12 }) : null;
+document.querySelectorAll('.reveal').forEach((el) => (io ? io.observe(el) : el.classList.add('in')));
+const bar = document.getElementById('top');
+addEventListener('scroll', () => bar.classList.toggle('scrolled', scrollY > 8), { passive: true });
 </script>
 </body>
 </html>
